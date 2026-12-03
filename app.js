@@ -714,3 +714,28 @@ async function savePay(){const e=t=>{$('pd_e').textContent=t},pb=V('pd_pb'),t=V(
  if(ios&&!standalone())setTimeout(()=>show('ios'),1500);
  if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 })();
+
+// ---------- keep the screen up to date without a page refresh ----------
+// Every 45 seconds (and as soon as you come back to the page) it checks for new payments and balance changes.
+// It never redraws while you are typing in a box; it waits until you finish.
+(function(){
+ const EVERY=window.__POLL_MS||45000;let busy=false;
+ const parts=()=>{const r=S.u?S.u.role:S.pa?'parent':null;
+  if(S.rec||S.mc)return null;
+  if(r=='parent'||r=='accounts')return['fees','notices'];
+  if(r=='admin')return S.role=='accounts'?['fees','notices']:null;
+  if(r=='principal'||r=='deputy')return['fees','att'];
+  return null};
+ const sig=()=>JSON.stringify([NOTICES.map(n=>n.uid+n.status+n.amt),ST.map(x=>[x.uid,x.rc.length,Object.keys(x.py).map(k=>x.py[k]).join(),Object.keys(x.ch).map(k=>x.ch[k]).join(),x.att]),Object.keys(ATT).length,CT.length]);
+ const pending=()=>NOTICES.filter(n=>n.status=='pending').length;
+ const dirty=()=>{const app=$('app');if(!app||!app.querySelectorAll)return false;return Array.prototype.some.call(app.querySelectorAll('input,textarea'),e=>e.type!='checkbox'&&e.type!='file'&&e.type!='button'&&!/^Search/i.test(e.placeholder||'')&&e.value!==e.defaultValue)};
+ async function tick(){if(busy||document.hidden||LD.bgP||S.bg||navigator.onLine===false)return;const p=parts();if(!p)return;busy=true;
+  try{const before=sig(),pb=pending();await load(p);
+   if(sig()!==before||S.stale){if(dirty()){S.stale=true}else{S.stale=false;draw();
+     if(S.u&&pending()>pb)toast('New payment waiting to confirm');else if(sig()!==before)toast('Updated')}}}
+  catch(e){/* no signal right now: try again at the next check */}
+  busy=false}
+ setInterval(tick,EVERY);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+ window.addEventListener('online',tick);
+})();
