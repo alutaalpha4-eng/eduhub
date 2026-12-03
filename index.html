@@ -4,6 +4,14 @@
 <meta name="color-scheme" content="light dark">
 <title>NBVA School Management</title>
 <link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17212f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NBVA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{--bg:#f2f5f8;--cd:#fff;--tx:#14213d;--mu:#64708a;--bd:#dde3ec;--ac:#0f766e;--ac2:#e3f2f0;--bad:#b42318;--bad2:#fde8e6;--ok:#067647;--wn:#b45309;--wn2:#fef3e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1522;--cd:#17212f;--tx:#e6ebf4;--mu:#93a0b8;--bd:#2a3649;--ac:#35c4b4;--ac2:#14322f;--bad:#ff8a80;--bad2:#3a1b1a;--ok:#5fd39a;--wn:#f6b35c;--wn2:#3a2a12}}
@@ -87,6 +95,11 @@ textarea{background:var(--inp)!important}
 @media (max-width:760px){.subnav{flex-wrap:wrap;overflow:visible}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .subnav button{background:var(--cd)}:root:not([data-theme="light"]) .subnav button.on{background:var(--ac);color:#06142e}}
 @media print{.subnav{display:none!important}}
+#instbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 24px));z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cd);color:var(--tx);border-radius:20px;box-shadow:0 10px 30px rgba(11,42,111,.28);padding:12px 14px}
+#instbar img{width:44px;height:44px;border-radius:10px;flex:none}
+#instbar div{flex:1 1 180px;font-size:14px;line-height:1.35}#instbar b{display:block;font-size:15px}
+#instbar .acts{display:flex;gap:8px;flex:0 0 auto;margin-left:auto}
+@media print{#instbar{display:none!important}}
 @media print{html:root:root:root{--bg:#fff;--cd:#fff;--tx:#000;--mu:#444;--bd:#999;--ac:#0b2a6f;--ac2:#fff;--ok:#067647;--bad:#b42318;--bad2:#fff;--wn:#b45309;--wn2:#fff}header{display:none}main>*:not(.pw){display:none!important}main{padding:0;max-width:none}.pw{border:0;padding:0;margin:0;background:#fff}.rcpt{break-inside:avoid;break-after:page;margin:0!important}.rcpt:last-child{break-after:auto}.np{display:none!important}.slip{break-after:page;break-inside:avoid;margin:0!important}.slip:last-child{break-after:auto}body{background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media print{.lslip{break-inside:avoid;margin:0 0 12px!important}}
 .brand{display:flex;align-items:center;gap:10px}

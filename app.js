@@ -695,3 +695,22 @@ function payDetailsPanel(){const P=S.pay||{};
 async function savePay(){const e=t=>{$('pd_e').textContent=t},pb=V('pd_pb'),t=V('pd_t');if(!/^[0-9]{0,20}$/.test(pb)||!/^[0-9]{0,20}$/.test(t))return e('Paybill and Till numbers are digits only.');
  const r=await DB.rpc('save_payment_details',{p_paybill:pb,p_till:t,p_bank_name:V('pd_bn'),p_bank_account:V('pd_ba'),p_note:$('pd_n').value.trim()});
  if(r.error)return e(r.error.message);await refresh(['ref']);S.note='Payment details saved.';S.perr='';draw()}
+
+// ---------- install as an app (home-screen icon, full screen) ----------
+(function(){
+ const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+ const KEY='nbva_install_dismissed',ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const dismissed=()=>{try{const t=+localStorage.getItem(KEY);return !!t&&Date.now()-t<14*864e5}catch(e){return false}};
+ let ev=null;
+ function hide(remember){const b=document.getElementById('instbar');if(b)b.remove();if(remember){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}}
+ function show(kind){if(document.getElementById('instbar')||standalone()||dismissed())return;
+  const b=document.createElement('div');b.id='instbar';b.setAttribute('role','region');b.setAttribute('aria-label','Install the app');
+  b.innerHTML=`<img src="icon-192.png" alt=""><div><b>Install the NBVA app</b>${kind=='ios'?'Tap the Share button, then “Add to Home Screen”.':'Open it from your home screen, full screen, like any other app.'}</div><span class="acts">${kind=='ios'?'':'<button class="b" id="instgo" type="button">Install</button>'}<button class="b" id="instno" type="button" style="background:none;color:var(--mu);border:1px solid var(--bd)">${kind=='ios'?'Got it':'Not now'}</button></span>`;
+  document.body.appendChild(b);
+  const no=document.getElementById('instno');if(no)no.onclick=()=>hide(true);
+  const go=document.getElementById('instgo');if(go)go.onclick=async()=>{if(!ev)return hide(false);ev.prompt();try{await ev.userChoice}catch(e){}ev=null;hide(true)}}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;show('android')});
+ window.addEventListener('appinstalled',()=>{hide(false);try{toast('App installed')}catch(e){}});
+ if(ios&&!standalone())setTimeout(()=>show('ios'),1500);
+ if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+})();
